@@ -1,0 +1,20 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+.coverage
+.pytest_cache/
+
+# Virtual environments
+.venv
+
+# Heavy source data — download separately (see data/raw/README.md)
+data/raw/*
+!data/raw/events.csv
+!data/raw/README.md
+
+# Pipeline scratch (regenerable; per-event QGIS projects + FlatGeobuf)
+data/processed/
