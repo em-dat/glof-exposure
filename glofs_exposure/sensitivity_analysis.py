@@ -2,6 +2,7 @@
 
 import pandas as pd
 
+from glofs_exposure.config import CFG
 
 DEATHS_SCALE = 1_000  # per 1,000 person-years
 
@@ -23,11 +24,16 @@ def compute_incidence(df: pd.DataFrame) -> pd.DataFrame:
 def sensitivity_table(df: pd.DataFrame, group_col: str = "region") -> pd.DataFrame:
     """Pivot to (region, method) × (L_km, width_km) table of median mortality incidence rates.
 
-    Produces a 6-column table for L ∈ {50,75,100} × w ∈ {1,2} km (corridor method).
+    Produces a column for each (L_km, width_km) variant in the data.
     For the circular baseline (no width_km), width_km defaults to 0.
     Includes a pooled 'All' row and an n_events column showing non-NaN event count.
     """
     import numpy as np
+
+    L_ref = CFG.get("sensitivity", {}).get("L_km", [50.0])[0]
+    w_ref = CFG.get("sensitivity", {}).get("width_km", [1.0])[0]
+    baseline_radius = CFG.get("sensitivity", {}).get("baseline_radius_km", 50.0)
+    baseline_method = f"circular_{int(baseline_radius)}km"
 
     df = df.copy()
     if "width_km" not in df.columns:
@@ -49,11 +55,11 @@ def sensitivity_table(df: pd.DataFrame, group_col: str = "region") -> pd.DataFra
         pivot_med = summary.pivot_table(
             index=[group_col, "method"], columns="col_med", values="median"
         )
-        # n_events: number of events with non-NaN incidence for the reference L50w1 corridor
-        # (or L50 baseline); representative count per row
+        # n_events: number of events with non-NaN incidence for the reference L/w corridor
+        # (or baseline); representative count per row
         n_ref = summary[
-            ((summary["L_km"] == 50.0) & (summary["width_km"] == 1.0))
-            | ((summary["method"] == "circular_50km") & (summary["L_km"] == 50.0))
+            ((summary["L_km"] == L_ref) & (summary["width_km"] == w_ref))
+            | ((summary["method"] == baseline_method) & (summary["L_km"] == baseline_radius))
         ].set_index([group_col, "method"])["n"]
         pivot_med["n_events"] = n_ref
         return pivot_med.reset_index()

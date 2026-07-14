@@ -14,11 +14,11 @@ Two interchangeable flow-direction sources (``source=``):
 * ``"merit"`` — MERIT-Hydro (Yamazaki et al. 2019), ``flowdir{basin}.tif``
   fetched through the ``delineator`` data cache. Global coverage.
 * ``"hydrosheds"`` — HydroSHEDS v1 DIR 3s continental grids under
-  ``data/raw/hydrosheds_dir/``. Coverage stops at 60 deg N (no Iceland).
+  ``data/hydrosheds_dir/``. Coverage stops at 60 deg N (no Iceland).
 
 Both share the ESRI D8 encoding. Tracing/buffering use ``rasterio`` + ``pyproj``.
-Corridors are buffered in a per-event UTM CRS with a flat cap so the width is a
-true ground distance and the path length is not inflated by round end-caps.
+Corridors are buffered in a per-event UTM CRS (so the width is a true ground
+distance, with no Web-Mercator latitude inflation) using round caps.
 """
 
 import os
@@ -32,17 +32,18 @@ import geopandas as gpd
 from pyproj import Geod
 from shapely.geometry import LineString, Point
 
+from glofs_exposure.config import CFG, get_path
+
 from delineator.constants import MEGABASINS_DB_FILE, USE_SPATIALITE
 from delineator.data import _find_data_file
 from delineator.settings import DelineatorConfig
 from delineator.spatial import _point_in_polygon_analysis
 
-_OUT_CRS = "EPSG:4326"
-_GEOD = Geod(ellps="WGS84")
+_OUT_CRS = CFG.get("crs", {}).get("default", "EPSG:4326")
+_GEOD = Geod(ellps=CFG.get("crs", {}).get("geodetic_ellipsoid", "WGS84"))
 
-# Root for HydroSHEDS v1 DIR 3s continental grids. Defaults to a path relative to
-# the project CWD; override with the GLOF_HYDROSHEDS_DIR environment variable.
-_HYDROSHEDS_DIR = Path(os.environ.get("GLOF_HYDROSHEDS_DIR", "data/raw/hydrosheds_dir"))
+# Root for HydroSHEDS v1 DIR 3s continental grids.
+_HYDROSHEDS_DIR = Path(os.environ.get("GLOF_HYDROSHEDS_DIR", get_path("hydrosheds_dir")))
 
 # MERIT-Hydro / ESRI D8 encoding -> (drow, dcol) in raster space (row increases south)
 _D8 = {
@@ -57,7 +58,7 @@ _D8 = {
 }
 # Any value not in _D8 (0 mouth, 247/255 ocean-or-pit, nodata) terminates the trace.
 
-_MAX_STEPS = 500_000
+_MAX_STEPS = CFG.get("routing", {}).get("max_steps", 500_000)
 
 
 def find_basin(lon: float, lat: float) -> int | None:
@@ -211,9 +212,9 @@ def build_flow_path_corridor(
     Returns a Polygon/MultiPolygon in EPSG:4326, or None if no path is found.
 
     The buffer is computed in a per-event UTM CRS (metrically accurate width, no
-    latitude inflation) with a flat cap, so the corridor is exactly width_m wide
-    perpendicular to the flow and spans exactly L_km along it (no round end-caps
-    that would extend it to L + 2*width).
+    latitude inflation) with a round cap, so the corridor is width_m wide
+    perpendicular to the flow and follows the L_km-long flow path with rounded
+    ends (a half-disk of radius width_m past each endpoint).
     """
     line = trace_flow_path(lon, lat, L_km, source=source, config=config)
     if line is None:
@@ -222,18 +223,18 @@ def build_flow_path_corridor(
 
 
 def _buffer_line(line: LineString, width_m: float):
-    """Buffer an EPSG:4326 line by width_m in per-event UTM with a flat cap.
+    """Buffer an EPSG:4326 line by width_m in per-event UTM with a round cap.
 
-    Metrically accurate width (no Web-Mercator latitude inflation) and no round
-    end-caps, so the corridor is exactly width_m wide perpendicular to the flow
-    and spans exactly the line's length along it. Returns an EPSG:4326 geometry,
-    or None if empty. Pure geometry — directly unit-testable.
+    Metrically accurate width (no Web-Mercator latitude inflation); the round cap
+    gives clean, natural corridor ends (a half-disk of radius width_m past each
+    endpoint). Returns an EPSG:4326 geometry, or None if empty. Pure geometry —
+    directly unit-testable.
     """
     line_gs = gpd.GeoSeries([line], crs=_OUT_CRS)
     utm_crs = line_gs.estimate_utm_crs()
     buffered = (
         line_gs.to_crs(utm_crs)
-        .buffer(width_m, cap_style="flat")
+        .buffer(width_m, cap_style="round")
         .to_crs(_OUT_CRS)
     )
     geom = buffered.iloc[0]

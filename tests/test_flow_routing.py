@@ -81,19 +81,22 @@ def test_origin_outside_grid_returns_none():
     assert _trace_d8(fdir, t, lon=10.0, lat=10.0, L_km=5.0) is None
 
 
-def test_buffer_metric_width_and_flat_cap():
+def test_buffer_metric_width_and_round_cap():
+    import math
+
     # A straight ~10 km E-W line near the equator.
+    width_m = 1000.0
     line = LineString([(0.0, 0.0), (0.09, 0.0)])
-    length_m = _GEOD.geometry_length(line)
-    poly = _buffer_line(line, 1000.0)
+    poly = _buffer_line(line, width_m)
     assert poly is not None
     # Reproject to the line's UTM to measure metric geometry.
     import geopandas as gpd
     utm = gpd.GeoSeries([line], crs="EPSG:4326").estimate_utm_crs()
     line_m = gpd.GeoSeries([line], crs="EPSG:4326").to_crs(utm).iloc[0]
     poly_m = gpd.GeoSeries([poly], crs="EPSG:4326").to_crs(utm).iloc[0]
-    # Flat cap: area ~= length * (2*width) for a straight line (no round end discs).
-    assert poly_m.area == pytest.approx(line_m.length * 2000.0, rel=0.02)
-    # Along-flow extent is ~length, not length + 2*width (no cap overshoot).
+    # Round cap: area ~= length*(2*width) + a full disc of radius width (two half-caps).
+    expected_area = line_m.length * 2 * width_m + math.pi * width_m**2
+    assert poly_m.area == pytest.approx(expected_area, rel=0.02)
+    # Along-flow extent is ~length + 2*width (a half-disc overshoot at each end).
     minx, _, maxx, _ = poly_m.bounds
-    assert (maxx - minx) == pytest.approx(line_m.length, rel=0.02)
+    assert (maxx - minx) == pytest.approx(line_m.length + 2 * width_m, rel=0.02)

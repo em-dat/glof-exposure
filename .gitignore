@@ -11,10 +11,18 @@ wheels/
 # Virtual environments
 .venv
 
-# Heavy source data — download separately (see data/raw/README.md)
-data/raw/*
-!data/raw/events.csv
-!data/raw/README.md
+# IDE / assistant tooling
+.idea/
+.junie/
 
-# Pipeline scratch (regenerable; per-event QGIS projects + FlatGeobuf)
-data/processed/
+# Heavy source data — download separately (see data/README.md)
+data/*
+!data/events.csv
+!data/origin.xlsx
+!data/README.md
+
+# Per-event QGIS projects + FlatGeobuf (regenerable; large)
+results/events/
+
+# Per-event PNG previews (regenerable by scripts/06_render_previews.py)
+results/previews/

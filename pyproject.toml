@@ -15,9 +15,11 @@ dependencies = [
     "rasterio>=1.5.0",
     "rasterstats>=0.20.0",
     "shapely>=2.0",
+    "pyyaml>=6.0",
     # numba/pysheds arrive transitively via `delineator`; pin a floor so the
     # resolver picks a build that supports Python 3.13 (old numba/llvmlite do not).
     "numba>=0.61",
+    "matplotlib>=3.11.0",
 ]
 
 [dependency-groups]

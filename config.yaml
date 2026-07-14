@@ -1,0 +1,29 @@
+# GLOF Exposure Calculation Configuration
+
+# Parameters for sensitivity analysis
+sensitivity:
+  L_km: [50.0, 75.0, 100.0]
+  width_km: [1.0, 2.0]
+  baseline_radius_km: 50.0
+
+# Project file paths
+paths:
+  data_dir: "data"
+  results_dir: "results"
+  events_dir: "results/events"
+  hydrosheds_dir: "data/hydrosheds_dir"
+  merit_dir: "data/merit"
+  population_raster: "data/gpw-v4-population-count-rev11_2020_30_sec_tif/gpw_v4_population_count_rev11_2020_30_sec.tif"
+  events: "data/events.csv"
+
+# Spatial reference systems
+crs:
+  default: "EPSG:4326"
+  geodetic_ellipsoid: "WGS84"
+
+# Downstream routing parameters
+routing:
+  max_steps: 500000
+  clip_margin_deg: 0.5
+  qgis_margin: 0.1
+  qgis_initial_bbox_margin: 1.0

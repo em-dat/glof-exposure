@@ -1,0 +1,45 @@
+event_id,country,year,region,deaths,glof_origin,impacted_area,latitude,longitude
+1,Switzerland,1595,Alps,140,"Glacier de Giétroz, no lake (water pocket)","Val de Bagnes, Valais, Bagnes",46.0025372662143,7.36959149710457
+2,Iceland,1629,HAOC,4,"Grímsvötn Subglacial Lake, Vatnajökull",Skeiðarársandur outwash plains downstream of Grímsvötn,64.4166092680858,-17.3500573985808
+3,Iceland,1684,HAOC,1,Vatnajökull,"North of Vatnajökul, Jökulsá river basin",64.70281,-16.7359
+4,Peru,1702,Andes,1500,,"Huaraz, Cordillera Blanca",-9.39983379930246,-77.3826245966678
+5,Peru,1725,Andes,1500,,"Huaraz, Cordillera Blanca",-9.39983379930246,-77.3826245966678
+6,Peru,1727,Andes,1500,Nevados Huandoy,"Ancash town, Cordillera Blanca",-9.029,-77.671
+7,Iceland,1727,HAOC,3,"Grímsvötn, under Vatnajökul",Skeiðarársandur outwash plains downstream of Grímsvötn,63.95492,-16.76366
+8,Switzerland,1818,Alps,44,"Glacier de Giétroz, no lake (water pocket)","Val de Bagnes, Valais, Bagnes",46.002533678803,7.36959687822152
+9,Peru,1869,Andes,11,,"Monterrey, Cordillera Blanca",-9.45547731,-77.48678834
+10,Italy,1889,Alps,2,"Cevedale, Langenferner and Zufallferner glaciers, Martello Ice Lake (non-stationary)",Martello valley,46.4708362744628,10.6535253639463
+11,France,1889,Alps,1,"Aiguille of Charmoz, Glacier Nantillons, Mont Blanc, Haute-Savoie","La Frasse village, Haute-Savoie",45.9085956,6.9110347
+12,France,1892,Alps,195,"Glacier de la Tête Rousse (water pocket), 	Haute-Savoie","Bionnassay and Bon-Nant valleys, Saint-Gervais-les-Bains–Le Fayet village",45.856733086626,6.81761761245306
+13,Iceland,1898,HAOC,1,"Marginal ice-dammed lake Grænalón (non-stationary), Vatnajökull, Skeiðarárjökull",Skeiðarársandur outwash plains downstream of Grímsvötn,64.1683193932799,-17.3412159775973
+14,France,1904,Alps,2,"Argentière Glacier (water pocket), Haute-Savoie","Argentière, Haute Savoie",45.9649160908111,6.97114165816504
+15,Austria,1932,Alps,3,"Moraine Lake Preimllake, East of Hochalmkees Glacier, Carinthia","Malta Valley, down to the town of Villach, Carinthia",47.0254134008367,13.352598461367
+16,Peru,1941,Andes,1800,Lake Palcacocha,"Huaraz, Cordillera Blanca",-9.39983379930246,-77.3826245966678
+17,Peru,1945,Andes,500,"Lake Carhuacocha and Ayhuiñaraju (rockslide-induced GLOF), East of Huantsan Peak, Anchash region.","Huachecsa and Huari valleys, Chavín de Huantar, Ancash region, Cordillera Blanca",-9.5276929317712,-77.2872124314594
+18,Peru,1950,Andes,500,Lake Jancaruish,"Los Cedros Valley, Santa Valley, towards Hallanca, Ancash Region, Cordillera Blanca",-8.85255282401673,-77.6744415754996
+19,Tibet/China,1954,HMA,400,Sangwang Tsho,"Nianchu Valley, areas near Kangmar",28.2586626043182,90.0993956929166
+20,Tibet/China,1961,HMA,20,Kyagar Glacier,"Yarkant Valley, Xinjiang Province",35.6748752494685,77.1792089733079
+21,Kazakhstan,1963,HMA,52,Lake N°17 (non-stationary),"Esik town and downstream valleys, Tien Shan range",43.1612783115427,77.4186357484465
+22,Peru,1965,Andes,10,Lake Tumarina,"Carhuascancha and Huari Valley, Cordillera Blanca",-9.49247524211728,-77.2945067656104
+23,Bhutan,1968,HMA,12,,"Punakha Valley, Wangdi Phodrang. ",27.9549,90.0163
+24,Kazakhstan,1973,HMA,70,Lake No.2 near Central Tuyuksu Glacier,"Kishi Almaty Valley, Tien Shan range",43.0660341564447,77.08233929629
+25,Kyrgyzstan,1973,HMA,10,Tuyuksu glacier,North Tien Shan,43.0660341564447,77.08233929629
+26,Tibet/China,1981,HMA,200,"Cirenmaco (Zhangzangbo) Glacial Lake, Zhangzangbo Valley (Nyalam county)","Poiqu basin, Nyalam county",28.0683228192252,86.0623299200622
+27,Tibet/China,1984,HMA,200,Cirenmaco,Area near Cirenmaco / Nielamu-Sunkoshi River system,28.067,86.065
+28,Nepal,1985,HMA,5,"Langmoche Glacier, Dig Tsho Lake",Area near Khumbu / Bhote Koshi and Dudh Koshi rivers (Langmoche Valley),27.8736903245098,86.592758230506
+29,Tibet/China,1988,HMA,5,Lake Guangxieco,"Midui Valley, Palongzangbu Valley, Midui Village",29.468663653672,96.4987932350048
+30,Bhutan,1994,HMA,21,Lugge Tsho,"Eastern Lunana / Pho Chhu headwaters, Chozo Village, Thanza and Tenchey Villages, down to Punakha. ",28.0954890926003,90.2866143262315
+31,Uzbekistan & Kyrgyzstan,1998,HMA,700,Three glacier lakes located in the stagnant ice of the Archa-Bashi Glacier,Shakhimardan settlement and river valley,39.73240828213,71.566100081542
+32,Nepal,1998,HMA,2,Sabai Tsho (Tam Pokari) Lake,"Thangnag Village, Dudh Koshi Valley, Inkhu Valley",27.7389939959642,86.8431453096791
+33,France,1998,Alps,1,Bossons,"Downstream valleys of Mont Blanc massif, Haute-Savoie, France",45.888773,6.855992
+34,Tajikistan,2002,HMA,23,Lake near the Dasht Glacier,"Shakhdara Valley, Village of Dasht",37.2204788875361,71.7286444836888
+35,Tibet/China,2002,HMA,2,Degaco Glacial Lake,"Shannan (Lhoka) region, Luozha County",28.33723477,90.67286032
+36,Kyrgyzstan,2008,HMA,3,Zyndan Glacier,"Zyndan Valley, Issyk-Kul Province, Tuurasuu village, Tort-Kol village. ",41.9493644409798,77.0296571641168
+37,Pakistan,2010,HMA,20,Not available,"Shishkat Village, Gojal Valley, Attabad Village",36.51158194,74.85026269
+38,India,2013,HMA,5000,Chorabari Glacier,"Mandakini River valley, Kedarnath town",30.7464360235169,79.0616459037895
+39,India,2023,HMA,77,"Lhonak Glacier, South Lhonak Lake","South Lhonak Lake, Sikkim Himalayas",27.9157936350157,88.2089325508258
+40,Pakistan,2015,HMA,36,,Chitral valley / Kashkar valley,36.25829,72.24302
+41,Chile,2017,Andes,12,"Chileno Glacier, Northern Patagonia Icefield","Burritos Valley, Villa Santa Lucia town",-43.35990553,-72.43007557
+42,Russia,2017,HAOC,3,Bashkara Glacier and Lake,"Area near Adylsu River and Baksan River, Elbrus",43.2098895833292,42.7244545583753
+43,Peru,2020,Andes,15,Humantay Lake,"Humantay, Sacsara, and Vilcanota valleys, Santa Teresa village (36 km downstream)",-13.3415853940748,-72.5705402767081
+44,Pakistan,2022,HMA,1,,Upper Chitral,35.9181554040152,72.3401191513815

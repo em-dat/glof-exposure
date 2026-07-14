@@ -23,7 +23,7 @@ TOLERANCE = 0.01  # 1%
 
 
 _POP_RASTER = Path(
-    "data/raw/gpw-v4-population-count-rev11_2020_30_sec_tif"
+    "data/gpw-v4-population-count-rev11_2020_30_sec_tif"
     "/gpw_v4_population_count_rev11_2020_30_sec.tif"
 )
 
@@ -33,7 +33,7 @@ _POP_RASTER = Path(
     reason="GPWv4 raster not present or GOLDEN values not yet populated",
 )
 def test_circular_buffer_matches_manuscript():
-    events = pd.read_csv("data/processed/events.csv")
+    events = pd.read_csv("data/events.csv")
     # Filter to golden events only
     test_events = events[events["event_id"].isin(GOLDEN)]
     assert len(test_events) > 0, "No golden events found in events.csv"

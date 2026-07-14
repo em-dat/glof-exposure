@@ -27,28 +27,40 @@ and differ only in the flow-direction raster:
 Because HydroSHEDS v1 3s stops at 60°N, the four Iceland events (~64°N) have an
 **M** corridor only.
 
+## Configuration
+
+The pipeline behavior is controlled by `config.yaml` in the project root. This file
+centralizes all constants, including:
+- **Sensitivity grid** — target lengths *L* and widths *w*.
+- **Data paths** — locations for the events table, gridded inputs, and results.
+- **Routing parameters** — max steps and spatial margins.
+
+Edit `config.yaml` to change these parameters without modifying the code.
+
 ## Repository structure
 
 ```
 glof_exposure_clean/
+  config.yaml                # centralized pipeline configuration
   glofs_exposure/            # importable library
-    flow_routing.py          # D8 flow-path trace + per-event UTM flat-cap buffer  (THE method)
+    config.py                # configuration loader
+    flow_routing.py          # D8 flow-path trace + per-event UTM round-cap buffer  (THE method)
     population_extraction.py  # GPWv4 zonal population sums + 50 km circular baseline
     sensitivity_analysis.py   # mortality-incidence + region × method × (L,w) pivot
     qgis_export.py           # per-event QGIS project + FlatGeobuf writers (visualization)
+    basemap.py               # XYZ tile fetch/mosaic (OpenTopoMap) with on-disk cache
+    preview.py               # per-event static PNG map (visualization)
   scripts/                   # ordered CLI entry points
-    01_prepare_events.py      # raw events CSV -> clean events + per-event folders
-    02_corridor_hydrosheds.py # H corridors  (source="hydrosheds")
-    03_corridor_merit.py      # M corridors  (source="merit")
-    04_population_extraction.py
-    05_sensitivity_analysis.py
-    06_compare_original.py    # % change vs the 50 km circular baseline
+    01_prepare_events.py      # per-event QGIS folders from events.csv (visualization)
+    02_build_corridors.py     # D8 corridors, --source {hydrosheds|merit}
+    03_population_extraction.py
+    04_sensitivity_analysis.py
+    05_compare_original.py    # % change vs the 50 km circular baseline
+    06_render_previews.py     # per-event PNG previews -> results/previews/ (visualization)
     download_data.py          # fetch HydroSHEDS DIR 3s tiles
   tests/                     # pytest suite (synthetic fixtures, no heavy data needed)
-  data/
-    raw/                     # inputs; only events.csv is tracked (see data/raw/README.md)
-    processed/               # pipeline scratch + per-event QGIS projects (git-ignored)
-  results/                   # committed canonical outputs (see below)
+  data/                      # events.csv (tracked) + gridded inputs (git-ignored; see data/README.md)
+  results/                   # canonical outputs; CSV/GeoJSON tracked, events/ QGIS folders git-ignored
 ```
 
 > The importable package is named `glofs_exposure` (with an *s*); the repository
@@ -67,11 +79,10 @@ For each event with a validated origin coordinate `(lon, lat)`:
    the origin** and follows the routed grid path across terrain — no snapping to a
    mapped channel.
 2. **Buffer.** The traced centreline is buffered by the half-width *w* in a
-   **per-event UTM CRS** with a **flat cap**. UTM gives a metrically correct
+   **per-event UTM CRS** with a **round cap**. UTM gives a metrically correct
    ground width (unlike a Web-Mercator buffer, which shrinks by cos(latitude) and
-   under-counts, worst near the poles); the flat cap keeps the corridor exactly
-   *w* wide perpendicular to the flow and exactly *L* long, with no round end-caps
-   that would extend it to *L + 2w*.
+   under-counts, worst near the poles). The round cap gives clean, natural
+   corridor ends — a half-disc of radius *w* past each endpoint.
 
 This D8 raster trace is our own implementation. Note that the `delineator`
 package (used only to locate MERIT basins and fetch MERIT flow-direction tiles)
@@ -102,8 +113,8 @@ The sensitivity table reports the **median** incidence per region × method × (
 
 ## Data requirements
 
-Only `data/raw/events.csv` is tracked. The gridded inputs are large and fetched
-separately (see [`data/raw/README.md`](data/raw/README.md)):
+Only `data/events.csv` is tracked. The gridded inputs are large and fetched
+separately (see [`data/README.md`](data/README.md)):
 
 - **HydroSHEDS DIR 3s** (method H): `uv run python scripts/download_data.py`
 - **MERIT-Hydro flowdir** (method M): auto-downloaded by `delineator` on first use
@@ -119,32 +130,43 @@ uv sync
 
 ## Running the pipeline
 
+Most scripts default their paths from `config.yaml`, so the bare commands below
+work as-is; pass explicit paths to override.
+
 ```bash
-# 1. Clean the events table + create per-event folders
-uv run python scripts/01_prepare_events.py data/raw/events.csv data/processed/events.csv
+# 1. Per-event QGIS folders (optional — map inspection only)
+uv run python scripts/01_prepare_events.py
 
-# 2. HydroSHEDS-D8 corridors (H)
-uv run python scripts/02_corridor_hydrosheds.py data/processed/events.csv results/corridors.geojson
+# 2. Corridors — run once per flow-direction source
+uv run python scripts/02_build_corridors.py --source hydrosheds data/events.csv results/corridors.geojson
+uv run python scripts/02_build_corridors.py --source merit      data/events.csv results/flow_corridors.geojson
 
-# 3. MERIT-Hydro-D8 corridors (M)
-uv run python scripts/03_corridor_merit.py data/processed/events.csv results/flow_corridors.geojson
+# 3. Population exposure for both corridor sets + the 50 km baseline, into one CSV
+uv run python scripts/03_population_extraction.py \
+    --corridors results/corridors.geojson results/flow_corridors.geojson --baseline
 
-# 4. Population exposure for each set
-POP=data/raw/gpw-v4-population-count-rev11_2020_30_sec_tif/gpw_v4_population_count_rev11_2020_30_sec.tif
-uv run python scripts/04_population_extraction.py "$POP" data/processed/events.csv results/population.csv \
-    --corridors results/corridors.geojson --baseline
-uv run python scripts/04_population_extraction.py "$POP" data/processed/events.csv results/flow_population.csv \
-    --corridors results/flow_corridors.geojson
+# 4. Sensitivity table
+uv run python scripts/04_sensitivity_analysis.py
 
-# 5. Sensitivity table (combine both methods' population CSVs first)
-uv run python scripts/05_sensitivity_analysis.py results/all_population.csv data/processed/events.csv results/
+# 5. Compare against the 50 km circular baseline
+uv run python scripts/05_compare_original.py
 
-# 6. Compare against the 50 km circular baseline
-uv run python scripts/06_compare_original.py results/full_results.csv results/comparison.csv
+# 6. Per-event PNG previews (optional — quick visual review; needs internet for tiles)
+uv run python scripts/06_render_previews.py
 ```
 
+### Previews
+
+`scripts/06_render_previews.py` writes one `results/previews/glof_NNN.png` per event —
+a quick flip-through companion to the `.qgs` projects. Each map layers, over an
+OpenTopoMap terrain basemap: the GPWv4 population **clipped to the corridor envelope**
+(so exposed cells stand out while the terrain stays visible), the corridor **outlines
+only** (colour = *L*, solid = MERIT-Hydro, dashed = HydroSHEDS, at the 2 km buffer), and
+the GLOF origin, with a legend and colour bar. Tiles are cached under `data/tile_cache/`,
+so re-runs are fast. Use `--events 1 2 3` to render a subset and `--no-basemap` offline.
+
 `GLOF_HYDROSHEDS_DIR` overrides the default HydroSHEDS tile location
-(`data/raw/hydrosheds_dir/`) if the grids live elsewhere.
+(`data/hydrosheds_dir/`) if the grids live elsewhere.
 
 ## Outputs (`results/`)
 
@@ -152,15 +174,13 @@ uv run python scripts/06_compare_original.py results/full_results.csv results/co
 |---|---|
 | `corridors.geojson` | H (HydroSHEDS-D8) corridor polygons, all L×w |
 | `flow_corridors.geojson` | M (MERIT-Hydro-D8) corridor polygons, all L×w |
-| `population.csv`, `flow_population.csv` | exposed population + PTAR per event × L × w (H, M) |
+| `all_population.csv` | exposed population + PTAR per event × method × L × w (H, M, baseline) |
+| `full_results.csv` | per-event exposure + mortality incidence, all methods |
 | `sensitivity_table.csv` | median mortality incidence, region × method × (L, w) |
-| `full_results.csv` | per-event exposure + incidence, all methods |
 | `comparison.csv` | % change vs the 50 km circular baseline |
-| `population_exposure_table.md` | headline per-event H-vs-M exposure table |
 
 Per-event QGIS projects (`glof_NNN.qgs`) and FlatGeobuf layers are written under
-`data/processed/events/` for map inspection (regenerated by the scripts; not
-tracked in git).
+`results/events/` for map inspection (regenerated by the scripts; not tracked in git).
 
 ## Tests
 

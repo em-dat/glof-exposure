@@ -1,9 +1,13 @@
-"""Extract GLOF event coordinates from raw events CSV into a clean pipeline-ready CSV.
+"""Create per-event folders (origin point + QGIS project) for map inspection.
 
-Input columns expected (from data/raw/events.csv):
-  event_id, lat_source, lon_source, year, region, deaths_missing, ...
-Output columns:
-  event_id, latitude, longitude, year, region, deaths
+Reads the cleaned events table (``data/events.csv``) and writes one folder per
+event under ``results/events/<event_id>/`` containing the origin point as a
+FlatGeobuf and a QGIS project. Later pipeline steps drop their corridor and
+population layers into these same folders.
+
+This step is visualization only — pass ``--no-qgis`` to skip it. The events CSV
+is already clean (see ``data/README.md`` for its columns); this script does not
+transform it.
 """
 
 import argparse
@@ -13,37 +17,28 @@ import geopandas as gpd
 import pandas as pd
 from shapely.geometry import Point
 
+from glofs_exposure.config import CFG, get_path
 from glofs_exposure.qgis_export import create_event_project, write_fgb
 
-_COL_MAP = {
-    "lat_source": "latitude",
-    "lon_source": "longitude",
-    "deaths_missing": "deaths",
-}
-_KEEP = ["event_id", "country", "year", "region", "deaths", "glof_origin", "impacted_area",
-         "latitude", "longitude", "data_xlsx_lat", "data_xlsx_lon"]
+_REQUIRED = ["event_id", "latitude", "longitude", "region", "deaths", "year"]
 
 
 def load_events(src: Path) -> pd.DataFrame:
+    """Read the cleaned events CSV and validate the required columns are present."""
     df = pd.read_csv(src)
-    df = df.rename(columns=_COL_MAP)
-    missing = set(_KEEP) - set(df.columns)
+    missing = set(_REQUIRED) - set(df.columns)
     if missing:
-        raise ValueError(f"Input CSV missing columns after rename: {missing}")
-    df = df[_KEEP].dropna(subset=["latitude", "longitude"])
-    df["latitude"] = pd.to_numeric(df["latitude"], errors="raise")
-    df["longitude"] = pd.to_numeric(df["longitude"], errors="raise")
-    df["deaths"] = pd.to_numeric(df["deaths"], errors="coerce").fillna(0)
-    return df.reset_index(drop=True)
+        raise ValueError(f"events CSV missing required columns: {missing}")
+    return df
 
 
 def _create_event_folders(events: pd.DataFrame, events_dir: Path) -> None:
-    """Create per-event GeoPackage + QGIS project for each event."""
+    """Create a per-event folder with an origin FlatGeobuf + QGIS project."""
     for _, row in events.iterrows():
         event_dir = events_dir / str(row["event_id"])
         event_dir.mkdir(parents=True, exist_ok=True)
 
-        # Write event point as GeoJSON (avoids SQLite lock issues on Google Drive)
+        # Write event point as FlatGeobuf (avoids SQLite lock issues on Google Drive)
         gdf = gpd.GeoDataFrame(
             [row[["event_id", "country", "year", "region", "deaths",
                   "glof_origin", "impacted_area"]].to_dict()],
@@ -52,42 +47,36 @@ def _create_event_folders(events: pd.DataFrame, events_dir: Path) -> None:
         )
         write_fgb(gdf, event_dir / "origin.fgb")
 
-        # QGIS project with a 1° margin around the event point
+        # QGIS project with a margin around the event point
+        margin = CFG.get("routing", {}).get("qgis_initial_bbox_margin", 1.0)
         bbox = (
-            row["longitude"] - 1.0,
-            row["latitude"] - 1.0,
-            row["longitude"] + 1.0,
-            row["latitude"] + 1.0,
+            row["longitude"] - margin,
+            row["latitude"] - margin,
+            row["longitude"] + margin,
+            row["latitude"] + margin,
         )
         create_event_project(event_dir, row["event_id"], bbox)
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Prepare GLOF events CSV")
+    parser = argparse.ArgumentParser(description="Create per-event QGIS folders from the events CSV")
     parser.add_argument(
-        "input",
+        "events",
         type=Path,
         nargs="?",
-        default=Path("data/raw/events.csv"),
-        help="Raw events CSV (default: data/raw/events.csv)",
-    )
-    parser.add_argument(
-        "output",
-        type=Path,
-        nargs="?",
-        default=Path("data/processed/events.csv"),
-        help="Output CSV path (default: data/processed/events.csv)",
+        default=get_path("events"),
+        help=f"Cleaned events CSV (default: {get_path('events')})",
     )
     parser.add_argument(
         "--events-dir",
         type=Path,
-        default=Path("data/processed/events"),
-        help="Root dir for per-event QGIS projects (default: data/processed/events)",
+        default=get_path("events_dir"),
+        help=f"Root dir for per-event QGIS projects (default: {get_path('events_dir')})",
     )
     parser.add_argument(
         "--no-qgis",
         action="store_true",
-        help="Skip per-event QGIS project creation",
+        help="Skip per-event QGIS project creation (nothing to do without it)",
     )
     parser.add_argument(
         "--only-ids",
@@ -97,19 +86,17 @@ def main():
     )
     args = parser.parse_args()
 
-    df = load_events(args.input)
-    args.output.parent.mkdir(parents=True, exist_ok=True)
-    df.to_csv(args.output, index=False)
-    print(f"Saved {len(df)} events -> {args.output}")
+    df = load_events(args.events)
+    print(f"Loaded {len(df)} events from {args.events}")
 
-    if not args.no_qgis:
-        if args.only_ids is not None:
-            ids = set(int(x) for x in args.only_ids.split(","))
-            folder_df = df[df["event_id"].isin(ids)]
-        else:
-            folder_df = df
-        _create_event_folders(folder_df, args.events_dir)
-        print(f"Created {len(folder_df)} per-event QGIS projects in {args.events_dir}")
+    if args.no_qgis:
+        return
+
+    if args.only_ids is not None:
+        ids = set(int(x) for x in args.only_ids.split(","))
+        df = df[df["event_id"].isin(ids)]
+    _create_event_folders(df, args.events_dir)
+    print(f"Created {len(df)} per-event QGIS projects in {args.events_dir}")
 
 
 if __name__ == "__main__":

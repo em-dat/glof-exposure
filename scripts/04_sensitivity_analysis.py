@@ -5,14 +5,33 @@ from pathlib import Path
 
 import pandas as pd
 
+from glofs_exposure.config import get_path
 from glofs_exposure.sensitivity_analysis import compute_incidence, sensitivity_table
 
 
 def main():
     parser = argparse.ArgumentParser(description="Sensitivity analysis on exposure estimates")
-    parser.add_argument("population_csv", type=Path, help="Output of script 04")
-    parser.add_argument("events_csv", type=Path, help="Events CSV with deaths column")
-    parser.add_argument("output_dir", type=Path, help="Directory for output tables")
+    parser.add_argument(
+        "population_csv",
+        type=Path,
+        nargs="?",
+        default=get_path("results_dir") / "all_population.csv",
+        help=f"Combined population CSV (default: {get_path('results_dir') / 'all_population.csv'})",
+    )
+    parser.add_argument(
+        "events_csv",
+        type=Path,
+        nargs="?",
+        default=get_path("events"),
+        help=f"Events CSV with deaths column (default: {get_path('events')})",
+    )
+    parser.add_argument(
+        "output_dir",
+        type=Path,
+        nargs="?",
+        default=get_path("results_dir"),
+        help=f"Directory for output tables (default: {get_path('results_dir')})",
+    )
     args = parser.parse_args()
 
     pop = pd.read_csv(args.population_csv)

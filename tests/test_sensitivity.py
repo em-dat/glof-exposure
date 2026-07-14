@@ -3,6 +3,7 @@
 import pandas as pd
 import pytest
 
+from glofs_exposure.config import CFG
 from glofs_exposure.sensitivity_analysis import compute_incidence, sensitivity_table
 
 
@@ -23,7 +24,7 @@ def _make_results(method: str, L_values: list[int], pop_values: list[float]) -> 
 
 def test_larger_L_gives_more_or_equal_population():
     """For any fixed method, population at L=100 must be >= population at L=50."""
-    for method in ["river_buffer", "watershed", "valley_floor"]:
+    for method in ["corridor", "flow_corridor"]:
         df = _make_results(method, [50, 75, 100], [1000, 1500, 2000])
         df = compute_incidence(df)
         pop_by_L = df.set_index("L_km")["exposed_population"]
@@ -34,7 +35,7 @@ def test_larger_L_gives_more_or_equal_population():
 
 def test_incidence_inversely_proportional_to_population():
     """More exposed population → lower incidence rate (deaths held constant)."""
-    df = _make_results("valley_floor", [50, 100], [1000, 2000])
+    df = _make_results("corridor", [50, 100], [1000, 2000])
     df = compute_incidence(df)
     rates = df.set_index("L_km")["mortality_per_1k_py"]
     assert rates[100] < rates[50]
@@ -42,7 +43,7 @@ def test_incidence_inversely_proportional_to_population():
 
 def test_sensitivity_table_shape():
     rows = []
-    for method in ["river_buffer", "valley_floor"]:
+    for method in ["corridor", "flow_corridor"]:
         for L in [50, 75, 100]:
             rows.append({"event_id": "E001", "region": "HMA", "method": method,
                          "L_km": L, "exposed_population": 1000, "PTAR_person_years": 1000,
