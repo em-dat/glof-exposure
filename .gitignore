@@ -21,8 +21,3 @@ data/*
 !data/origin.xlsx
 !data/README.md
 
-# Per-event QGIS projects + FlatGeobuf (regenerable; large)
-results/events/
-
-# Per-event PNG previews (regenerable by scripts/06_render_previews.py)
-results/previews/
