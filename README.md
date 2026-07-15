@@ -41,6 +41,10 @@ Edit `config.yaml` to change these parameters without modifying the code.
 
 ```
 glof_exposure_clean/
+  README.md
+  LICENSE                    # MIT
+  pyproject.toml             # project metadata + dependencies (uv)
+  uv.lock                    # pinned dependency lockfile (uv)
   config.yaml                # centralized pipeline configuration
   glofs_exposure/            # importable library
     config.py                # configuration loader
@@ -59,7 +63,9 @@ glof_exposure_clean/
     06_render_previews.py     # per-event PNG previews -> results/previews/ (visualization)
     download_data.py          # fetch HydroSHEDS DIR 3s tiles
   tests/                     # pytest suite (synthetic fixtures, no heavy data needed)
-  data/                      # events.csv (tracked) + gridded inputs (git-ignored; see data/README.md)
+  data/                      # origin.xlsx + events.csv (tracked) + gridded inputs (git-ignored; see data/README.md)
+    origin.xlsx              #   tracked source of truth; events.csv is derived from it
+    events.csv               #   pipeline input (the single table every script runs on)
   results/                   # canonical outputs; CSV/GeoJSON tracked, events/ QGIS folders git-ignored
 ```
 

@@ -21,10 +21,10 @@
   <mapcanvas name="theMapCanvas" annotationsVisible="1">
     <units>degrees</units>
     <extent>
-      <xmin>6.072855532834039</xmin>
-      <ymin>45.77432101067084</ymin>
-      <xmax>7.037020836979461</xmax>
-      <ymax>46.30307330537462</ymax>
+      <xmin>5.9110347</xmin>
+      <ymin>44.9085956</ymin>
+      <xmax>7.9110347</xmax>
+      <ymax>46.9085956</ymax>
     </extent>
     <rotation>0</rotation>
     <destinationsrs>
@@ -44,15 +44,15 @@
   </mapcanvas>
   <layer-tree-group checked="Qt::Checked" name="" expanded="1">
     <custom-order enabled="0" />
-    <layer-tree-layer checked="Qt::Checked" name="GLOF origin" expanded="1" id="origin_89c4e47fec034762ac0c641f8a76cf1a" providerKey="ogr" source="./origin.fgb" />
-    <layer-tree-layer checked="Qt::Checked" name="HydroSHEDS flow path (pop)" expanded="1" id="hydro_corridors_pop_4190e8ea9e784e568515e8d86d9e1e80" providerKey="ogr" source="./hydro_corridors_pop.fgb" />
-    <layer-tree-layer checked="Qt::Checked" name="MERIT-Hydro flow path (pop)" expanded="1" id="merit_corridors_pop_7f36b18868ce46ca9edc45e6ec1ce23b" providerKey="ogr" source="./merit_corridors_pop.fgb" />
-    <layer-tree-layer checked="Qt::Checked" name="Population (GPWv4)" expanded="1" id="population_4d3a977d5a944c90b76774f24f95dfa9" providerKey="gdal" source="./population.tif" />
-    <layer-tree-layer checked="Qt::Checked" name="OpenTopoMap" expanded="1" id="OpenTopoMap_d8265971ec674ae994c2099b2e52fbc0" providerKey="wms" source="type=xyz&amp;zmin=0&amp;zmax=18&amp;url=https://a.tile.opentopomap.org/{z}/{x}/{y}.png" />
+    <layer-tree-layer checked="Qt::Checked" name="GLOF origin" expanded="1" id="origin_ac97c1f55a5a4322a99efbdbd8a768c5" providerKey="ogr" source="./origin.fgb" />
+    <layer-tree-layer checked="Qt::Checked" name="HydroSHEDS flow path (pop)" expanded="1" id="hydro_corridors_pop_694f84d92b984d79998f1c8c2ef2286c" providerKey="ogr" source="./hydro_corridors_pop.fgb" />
+    <layer-tree-layer checked="Qt::Checked" name="MERIT-Hydro flow path (pop)" expanded="1" id="merit_corridors_pop_babdd2b596914e2ebc94637300815a8e" providerKey="ogr" source="./merit_corridors_pop.fgb" />
+    <layer-tree-layer checked="Qt::Checked" name="Population (GPWv4)" expanded="1" id="population_bd20aa2f189042df8af57503658d6041" providerKey="gdal" source="./population.tif" />
+    <layer-tree-layer checked="Qt::Checked" name="OpenTopoMap" expanded="1" id="OpenTopoMap_c8b345aa32564c5d9c8bac9663f9846e" providerKey="wms" source="type=xyz&amp;zmin=0&amp;zmax=18&amp;url=https://a.tile.opentopomap.org/{z}/{x}/{y}.png" />
   </layer-tree-group>
   <projectlayers>
     <maplayer type="raster" autoRefreshEnabled="0" autoRefreshTime="0" hasScaleBasedVisibilityFlag="0">
-      <id>OpenTopoMap_d8265971ec674ae994c2099b2e52fbc0</id>
+      <id>OpenTopoMap_c8b345aa32564c5d9c8bac9663f9846e</id>
       <datasource>type=xyz&amp;zmin=0&amp;zmax=18&amp;url=https://a.tile.opentopomap.org/{z}/{x}/{y}.png</datasource>
       <layername>OpenTopoMap</layername>
       <keywordList>
@@ -74,7 +74,7 @@
       <provider>wms</provider>
     </maplayer>
     <maplayer type="raster" autoRefreshEnabled="0" autoRefreshTime="0" hasScaleBasedVisibilityFlag="0">
-      <id>population_4d3a977d5a944c90b76774f24f95dfa9</id>
+      <id>population_bd20aa2f189042df8af57503658d6041</id>
       <datasource>./population.tif</datasource>
       <layername>Population (GPWv4)</layername>
       <keywordList>
@@ -96,7 +96,7 @@
       <provider>gdal</provider>
     </maplayer>
     <maplayer type="vector" autoRefreshEnabled="0" autoRefreshTime="0" hasScaleBasedVisibilityFlag="0" readOnly="0">
-      <id>merit_corridors_pop_7f36b18868ce46ca9edc45e6ec1ce23b</id>
+      <id>merit_corridors_pop_babdd2b596914e2ebc94637300815a8e</id>
       <datasource>./merit_corridors_pop.fgb</datasource>
       <layername>MERIT-Hydro flow path (pop)</layername>
       <keywordList>
@@ -120,7 +120,7 @@
       <layerGeometryType>2</layerGeometryType>
     </maplayer>
     <maplayer type="vector" autoRefreshEnabled="0" autoRefreshTime="0" hasScaleBasedVisibilityFlag="0" readOnly="0">
-      <id>hydro_corridors_pop_4190e8ea9e784e568515e8d86d9e1e80</id>
+      <id>hydro_corridors_pop_694f84d92b984d79998f1c8c2ef2286c</id>
       <datasource>./hydro_corridors_pop.fgb</datasource>
       <layername>HydroSHEDS flow path (pop)</layername>
       <keywordList>
@@ -144,7 +144,7 @@
       <layerGeometryType>2</layerGeometryType>
     </maplayer>
     <maplayer type="vector" autoRefreshEnabled="0" autoRefreshTime="0" hasScaleBasedVisibilityFlag="0" readOnly="0">
-      <id>origin_89c4e47fec034762ac0c641f8a76cf1a</id>
+      <id>origin_ac97c1f55a5a4322a99efbdbd8a768c5</id>
       <datasource>./origin.fgb</datasource>
       <layername>GLOF origin</layername>
       <keywordList>
@@ -169,11 +169,11 @@
     </maplayer>
   </projectlayers>
   <layerorder>
-    <layer id="origin_89c4e47fec034762ac0c641f8a76cf1a" />
-    <layer id="hydro_corridors_pop_4190e8ea9e784e568515e8d86d9e1e80" />
-    <layer id="merit_corridors_pop_7f36b18868ce46ca9edc45e6ec1ce23b" />
-    <layer id="population_4d3a977d5a944c90b76774f24f95dfa9" />
-    <layer id="OpenTopoMap_d8265971ec674ae994c2099b2e52fbc0" />
+    <layer id="origin_ac97c1f55a5a4322a99efbdbd8a768c5" />
+    <layer id="hydro_corridors_pop_694f84d92b984d79998f1c8c2ef2286c" />
+    <layer id="merit_corridors_pop_babdd2b596914e2ebc94637300815a8e" />
+    <layer id="population_bd20aa2f189042df8af57503658d6041" />
+    <layer id="OpenTopoMap_c8b345aa32564c5d9c8bac9663f9846e" />
   </layerorder>
   <snappingSettings enabled="0" mode="2" type="1" tolerance="0" units="1" maxScale="0" minScale="0" scaleDependencyMode="0" intersectionSnapping="0" maxScaleCoord="0" self="0" />
   <relations />
