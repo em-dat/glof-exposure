@@ -22,7 +22,7 @@ def compute_incidence(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def sensitivity_table(df: pd.DataFrame, group_col: str = "region") -> pd.DataFrame:
-    """Pivot to (region, DEM) × (L_km, width_km) table of median mortality incidence rates.
+    """Pivot to (region, method) × (L_km, width_km) table of median mortality incidence rates.
 
     Produces a column for each (L_km, width_km) variant in the data.
     For the circular baseline (no width_km), width_km defaults to 0.
@@ -33,7 +33,7 @@ def sensitivity_table(df: pd.DataFrame, group_col: str = "region") -> pd.DataFra
     L_ref = CFG.get("sensitivity", {}).get("L_km", [50.0])[0]
     w_ref = CFG.get("sensitivity", {}).get("width_km", [1.0])[0]
     baseline_radius = CFG.get("sensitivity", {}).get("baseline_radius_km", 50.0)
-    baseline_dem = f"circular_{int(baseline_radius)}km"
+    baseline_method = f"circular ({int(baseline_radius)} km)"
 
     df = df.copy()
     if "width_km" not in df.columns:
@@ -42,7 +42,7 @@ def sensitivity_table(df: pd.DataFrame, group_col: str = "region") -> pd.DataFra
 
     def _build_pivot(data: pd.DataFrame, label: str) -> pd.DataFrame:
         summary = (
-            data.groupby([group_col, "DEM", "L_km", "width_km"])["mortality_per_1k_py"]
+            data.groupby([group_col, "method", "L_km", "width_km"])["mortality_per_1k_py"]
             .agg(median="median", n=lambda x: x.notna().sum())
             .reset_index()
         )
@@ -53,14 +53,14 @@ def sensitivity_table(df: pd.DataFrame, group_col: str = "region") -> pd.DataFra
             axis=1,
         )
         pivot_med = summary.pivot_table(
-            index=[group_col, "DEM"], columns="col_med", values="median"
+            index=[group_col, "method"], columns="col_med", values="median"
         )
         # n_events: number of events with non-NaN incidence for the reference L/w corridor
         # (or baseline); representative count per row
         n_ref = summary[
             ((summary["L_km"] == L_ref) & (summary["width_km"] == w_ref))
-            | ((summary["DEM"] == baseline_dem) & (summary["L_km"] == baseline_radius))
-        ].set_index([group_col, "DEM"])["n"]
+            | ((summary["method"] == baseline_method) & (summary["L_km"] == baseline_radius))
+        ].set_index([group_col, "method"])["n"]
         pivot_med["n_events"] = n_ref
         return pivot_med.reset_index()
 

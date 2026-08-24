@@ -40,6 +40,6 @@ def circular_buffer(events: pd.DataFrame, radius_m: float = None) -> gpd.GeoData
     projected["geometry"] = projected.geometry.buffer(radius_m)
     result = projected.to_crs("EPSG:4326").copy()
     radius_km = int(radius_m / 1000.0)
-    result["DEM"] = f"circular_{radius_km}km"
+    result["method"] = f"circular ({radius_km} km)"
     result["L_km"] = float(radius_km)
-    return result[["event_id", "L_km", "DEM", "geometry"]]
+    return result[["event_id", "L_km", "method", "geometry"]]

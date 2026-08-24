@@ -6,9 +6,9 @@ by a fixed width in a per-event UTM CRS with a round cap. The algorithm is
 identical for both sources; ``--source`` only selects the flow-direction product,
 so the H-vs-M comparison isolates the DEM/flow-direction source:
 
-  * ``hydrosheds`` -> HydroSHEDS v1 DIR 3s, DEM label "corridor".
+  * ``hydrosheds`` -> HydroSHEDS v1 DIR 3s, method label "corridor (HydroSHEDS v1)".
     Coverage stops at 60 deg N, so events above it (Iceland) yield no corridor.
-  * ``merit``      -> MERIT-Hydro flow direction (global), DEM label "flow_corridor".
+  * ``merit``      -> MERIT-Hydro flow direction (global), method label "corridor (MERIT-Hydro)".
 
 Produces a GeoJSON of corridor polygons for every (L_km, width_km) in config.yaml
 (default L in {50, 75, 100} km, width in {1, 2} km).
@@ -27,10 +27,10 @@ from glofs_exposure.qgis_export import create_event_project, write_fgb
 L_KM_VALUES = CFG.get("sensitivity", {}).get("L_km", [50.0, 75.0, 100.0])
 WIDTH_M_VALUES = [w * 1000.0 for w in CFG.get("sensitivity", {}).get("width_km", [1.0, 2.0])]
 
-# Per-source DEM label and per-event FlatGeobuf filename.
+# Per-source method label and per-event FlatGeobuf filename.
 SOURCE_META = {
-    "hydrosheds": {"DEM": "corridor", "fgb": "hydro_corridors.fgb"},
-    "merit": {"DEM": "flow_corridor", "fgb": "merit_corridors.fgb"},
+    "hydrosheds": {"method": "corridor (HydroSHEDS v1)", "fgb": "hydro_corridors.fgb"},
+    "merit": {"method": "corridor (MERIT-Hydro)", "fgb": "merit_corridors.fgb"},
 }
 
 
@@ -63,7 +63,7 @@ def main():
     )
     args = parser.parse_args()
 
-    dem = SOURCE_META[args.source]["DEM"]
+    method = SOURCE_META[args.source]["method"]
     fgb_name = SOURCE_META[args.source]["fgb"]
 
     events = pd.read_csv(args.events)
@@ -84,7 +84,7 @@ def main():
                         "event_id": row["event_id"],
                         "L_km": L,
                         "width_km": w_m / 1000.0,
-                        "DEM": dem,
+                        "method": method,
                         "geometry": geom,
                     })
 
@@ -115,7 +115,7 @@ def main():
     valid = gdf[gdf.geometry.notna()]
     args.output.parent.mkdir(parents=True, exist_ok=True)
     valid.to_file(args.output, driver="GeoJSON")
-    print(f"Built {len(valid)} {dem} corridors ({skipped} events without coverage) -> {args.output}")
+    print(f"Built {len(valid)} {method} corridors ({skipped} events without coverage) -> {args.output}")
 
 
 if __name__ == "__main__":
