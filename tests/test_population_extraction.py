@@ -12,7 +12,7 @@ import pandas as pd
 def test_zonal_sum_known_values(mock_pop_raster):
     # 5×5 grid, all cells = 100; a polygon covering 4 cells should sum ~400
     zone = gpd.GeoDataFrame(
-        [{"event_id": "E001", "L_km": 50, "method": "test", "geometry": box(0.01, 0.01, 0.03, 0.03)}],
+        [{"event_id": "E001", "L_km": 50, "DEM": "test", "geometry": box(0.01, 0.01, 0.03, 0.03)}],
         crs="EPSG:4326",
     )
     result = compute_population(zone, mock_pop_raster)
@@ -21,7 +21,7 @@ def test_zonal_sum_known_values(mock_pop_raster):
 
 def test_ptar_equals_population(mock_pop_raster):
     zone = gpd.GeoDataFrame(
-        [{"event_id": "E001", "L_km": 50, "method": "test", "geometry": box(0.0, 0.0, 0.05, 0.05)}],
+        [{"event_id": "E001", "L_km": 50, "DEM": "test", "geometry": box(0.0, 0.0, 0.05, 0.05)}],
         crs="EPSG:4326",
     )
     result = compute_population(zone, mock_pop_raster)
@@ -37,4 +37,4 @@ def test_circular_buffer_produces_one_row_per_event():
     })
     gdf = circular_buffer(events, radius_m=50_000)
     assert len(gdf) == 2
-    assert set(gdf["method"]) == {"circular_50km"}
+    assert set(gdf["DEM"]) == {"circular_50km"}

@@ -50,7 +50,7 @@ def event_dir(tmp_path):
         span = 0.02 + L / 5000.0  # nested boxes grow with L
         for w in (1.0, 2.0):
             rows.append({
-                "event_id": 5, "L_km": L, "width_km": w, "method": "flow_corridor",
+                "event_id": 5, "L_km": L, "width_km": w, "DEM": "flow_corridor",
                 "exposed_population": 1000.0, "PTAR_person_years": 1000.0,
                 "geometry": box(7.28, 45.98, 7.28 + span, 45.98 + span),
             })

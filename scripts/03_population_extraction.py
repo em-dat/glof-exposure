@@ -2,7 +2,7 @@
 
 Accepts one or more corridor GeoJSONs (e.g. the HydroSHEDS and MERIT sets) and,
 optionally, the 50 km circular baseline, and writes a single combined population
-CSV. Rows are distinguished by the ``method`` column carried in each corridor file.
+CSV. Rows are distinguished by the ``DEM`` column carried in each corridor file.
 """
 
 import argparse
@@ -19,8 +19,8 @@ from glofs_exposure.qgis_export import create_event_project, write_fgb
 
 _CLIP_MARGIN_DEG = CFG.get("routing", {}).get("clip_margin_deg", 0.5)
 
-# Per-method per-event FlatGeobuf filename for QGIS inspection.
-_METHOD_FGB = {"flow_corridor": "merit_corridors_pop.fgb", "corridor": "hydro_corridors_pop.fgb"}
+# Per-DEM per-event FlatGeobuf filename for QGIS inspection.
+_DEM_FGB = {"flow_corridor": "merit_corridors_pop.fgb", "corridor": "hydro_corridors_pop.fgb"}
 
 
 def _clip_raster_to_event(corridors: gpd.GeoDataFrame, pop_raster: Path, out_path: Path) -> None:
@@ -52,8 +52,8 @@ def _process_corridor_file(
     pop_df = compute_population(corridors, pop_raster)
 
     if events_dir and not corridors.empty:
-        method = corridors["method"].iloc[0]
-        per_event_fname = _METHOD_FGB.get(method, "corridors_pop.fgb")
+        dem = corridors["DEM"].iloc[0]
+        per_event_fname = _DEM_FGB.get(dem, "corridors_pop.fgb")
         for event_id, grp in corridors.groupby("event_id"):
             event_dir = events_dir / str(event_id)
             if not event_dir.exists():
@@ -61,7 +61,7 @@ def _process_corridor_file(
 
             # Clip raster once per event (skip for MERIT to avoid double-writing
             # when both corridor sets share the same event folder).
-            if method != "flow_corridor":
+            if dem != "flow_corridor":
                 _clip_raster_to_event(grp, pop_raster, event_dir / "population.tif")
 
             pop_cols = pop_df[pop_df["event_id"] == event_id][

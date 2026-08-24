@@ -36,7 +36,9 @@ def main():
 
     pop = pd.read_csv(args.population_csv)
     events = pd.read_csv(args.events_csv)
-    merged = pop.merge(events[["event_id", "region", "deaths", "year"]], on="event_id", how="left")
+    merged = pop.merge(
+        events[["event_id", "country", "region", "deaths", "year"]], on="event_id", how="left"
+    )
     merged = merged[merged["deaths"].notna()]
     merged = compute_incidence(merged)
 

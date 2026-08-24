@@ -4,7 +4,7 @@ Produces a comparison CSV and summary statistics of percentage change in:
 - Exposed population
 - Mortality incidence rates
 
-by region and method.
+by region and DEM.
 """
 
 import argparse
@@ -21,14 +21,14 @@ def percent_change(new: pd.Series, baseline: pd.Series) -> pd.Series:
 
 def compare(results: pd.DataFrame) -> pd.DataFrame:
     baseline_radius_km = int(CFG.get("sensitivity", {}).get("baseline_radius_km", 50.0))
-    baseline_method = f"circular_{baseline_radius_km}km"
+    baseline_dem = f"circular_{baseline_radius_km}km"
 
-    baseline = results[results["method"] == baseline_method][
+    baseline = results[results["DEM"] == baseline_dem][
         ["event_id", "exposed_population", "mortality_per_1k_py"]
     ].rename(columns={"exposed_population": "pop_baseline", "mortality_per_1k_py": "incidence_baseline"})
 
-    new_methods = results[results["method"] != baseline_method].copy()
-    merged = new_methods.merge(baseline, on="event_id", how="left")
+    new_dems = results[results["DEM"] != baseline_dem].copy()
+    merged = new_dems.merge(baseline, on="event_id", how="left")
     merged["pct_change_pop"] = percent_change(merged["exposed_population"], merged["pop_baseline"])
     merged["pct_change_incidence"] = percent_change(merged["mortality_per_1k_py"], merged["incidence_baseline"])
 
@@ -40,7 +40,7 @@ def compare(results: pd.DataFrame) -> pd.DataFrame:
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Compare new methods to original buffer")
+    parser = argparse.ArgumentParser(description="Compare new DEM-based corridors to original buffer")
     parser.add_argument(
         "results_csv",
         type=Path,
@@ -69,7 +69,7 @@ def main():
         print(f"Note: {n_excluded} events excluded from summary (pop_baseline < 1 person — subglacial start coordinates)")
 
     summary = (
-        valid.groupby(["region", "method", "L_km"])[["pct_change_pop", "pct_change_incidence"]]
+        valid.groupby(["region", "DEM", "L_km"])[["pct_change_pop", "pct_change_incidence"]]
         .median()
         .round(1)
     )
